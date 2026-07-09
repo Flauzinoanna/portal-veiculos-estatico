@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
+    <title>FlauVehicles - Seu Portal de Carros</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="meu-cabecalho">
+        <h1>🚗 FlauVehicles</h1>
+        <p>O melhor lugar para encontrar seu parceiro sob rodas!</p>
+    </header>
+
+    <nav class="minha-navegacao">
+        <a href="index.html">Início</a>
+        <a href="login.html">Entrar</a>
+        <a href="cadastro.html">Cadastrar</a>
+    </nav>
+
+    <main class="conteudo-principal">
+
+        <h2>Encontre seu veículo aqui!</h2>
+        
+        <section class="barra-busca">
+            <div class="campo-busca">
+                <label for="marca">Marca:</label>
+                <select id="marca">
+                    <option value="">Selecione...</option>
+                    <option value="volkswagen">Volkswagen</option>
+                    <option value="chevrolet">Chevrolet</option>
+                    <option value="fiat">Fiat</option>
+                </select>
+            </div>
+            <div class="campo-busca">
+                <label for="modelo">Modelo:</label>
+                <select id="modelo">
+                    <option value="">Selecione...</option>
+                    <option value="gol">Gol</option>
+                    <option value="onix">Onix</option>
+                    <option value="uno">Uno</option>
+                </select>
+            </div>
+            <div class="campo-busca">
+                <label for="localizacao">Localização:</label>
+                <select id="localizacao">
+                    <option value="Selecione..."></option>
+                    <option value="uberlandia">Uberlândia - MG</option>
+                    <option value="bh">Belo Horizonte - MG</option>
+                </select>
+            </div>
+            <button class="botao-buscar">Buscar</button>
+        </section>
+
+        <h3>Últimos Anúncios</h3>
+
+        <section class="container-cards">
+            <div class="card-veiculo">
+                <div class="foto-fake"> Foto do Carro</div>
+                <div class="card-dados">
+                    <h4>Fiat Uno 1.0 Escada</h4>
+                    <p>Ano: 2012 | Km: 120.000</p>
+                    <p class="preco">R$ 25.000,00</p>
+                    <a href="detalhes.html" class="botao-ver-mais">Ver Detalhes</a>
+                </div>
+            </div>
+
+            <div class="card-veiculo">
+                <div class="foto-fake">Foto do Carro</div>
+                <div class="card-dados">
+                    <h4>VW Gol Trend</h4>
+                    <p>Ano: 2015 | Km: 98.000</p>
+                    <p class="preco">R$ 32.900,00</p>
+                    <a href="detalhes.html" class="botao-ver-mais">Ver Detalhes</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="meu-rodape">
+        <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
+    </footer>
+
+</body>
+</html>

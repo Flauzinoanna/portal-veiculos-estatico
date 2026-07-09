@@ -1,0 +1,100 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    font-family: 'Tomes New Roman', sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #f4f6f9;
+    color: #333;
+}
+
+.meu-cabecalho{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-style: italic;
+    background-color: #0d1b2a;
+    color: #ffffff;
+    padding: 20px;
+    text-align: center;
+}
+
+.minha-navegacao{
+    background-color: #1b263b;
+    padding: 10px;
+    text-align: center;
+}
+
+.minha-navegacao a{
+    color: #e0e1dd;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+.minha-navegacao a:hover{
+    color: #e63946;
+}
+
+.conteudo-principal{
+    flex: 1;
+    padding: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.meu_rodape{
+    background-color: #0d1b2a;
+    color: #778da9;
+    text-align: center;
+    padding: 15px;
+    font-size: 14px;
+}
+
+.barra-busca{
+    background-color: #e0e1dd;
+    padding: 20px;
+    border-radius: 8px;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 30px;
+}
+
+.campo-busca {display: flex; flex-direction: column;flex: 1; min-width:150px; }
+.campo-busca select, .campo-busca input { padding: 8px; border-radius: 4px; border: 1px solid #ccc;}
+.botao-buscar, .botao-enviar { background-color: #e63946; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;}
+
+.container-cards {display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px;}
+.card-veiculo {background-color: white; border: 1px solid #ddd; border-radius: 8px; width: 280px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);}
+.foto-fake {background-color: #ccc; height: 150px; display: flex; align-items: center; color: #666; font-weight: bold;}
+.card-dados {padding: 15px;}
+.preco {color: #e63946; font-size: 18px; font-weight: bold; margin: 10px 0;}
+.botao-ver-mais {display: block; text-align: center; background-color: #1b263b; color: white; text-decoration: none; padding: 8px; border-radius: 4px;}
+
+.detalhe-cotainer {display: flex; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;}
+.foto-grande {background-color: #ccc; flex: 1; min-width: 300px; height: 250px; display: flex; align-items: center; justify-content: center; font-weight: bold;}
+.info-carro {flex: 1;}
+.preco-grande {font-size: 24px; color: #e63946; font-weight: bold; margin: 15px 0;}
+.formulario-interesse form {display: flex; flex-direction: column; gap: 10px; max-width: 500px; background: white; padding: 20px; border-radius: 8px; border: 1px solid #ddd;}
+.formulario-interesse input, .formulario-interesse textarea {padding: 8px; border: 1px solid #ccc; border-radius: 4px;}
+
+.formulario-restrito form { display: flex; flex-direction: column; gap: 12px; max-width: 500px; background: white; padding: 25px; border-radius: 8px; border: 1px solid #ddd; }
+.formulario-restrito input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+
+.tabela-restrita table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.tabela-restrita th, .tabela-restrita td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+.tabela-restrita th { background-color: #1b263b; color: white; }
+.mini-foto { background: #ddd; width: 60px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 10px; border-radius: 4px; }
+.botao-excluir { background-color: #e63946; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+
+.card-mensagem { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); max-width: 600px; }
+.topo-mensagem { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+.texto-msg { font-style: italic; color: #555; margin-bottom: 15px; }
+.rodape-mensagem { display: flex; justify-content: space-between; align-items: center; }
+.botao-excluir-suave { background: none; border: none; color: #e63946; cursor: pointer; font-weight: bold; }

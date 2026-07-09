@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
+    <title>FlauVehicles - Seu Portal de Carros</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="meu-cabecalho">
+        <h1>🚗 FlauVehicles</h1>
+        <p>O melhor lugar para encontrar seu parceiro sob rodas!</p>
+    </header>
+
+    <nav class="minha-navegacao">
+        <a href="index.html">Início</a>
+        <a href="login.html">Entrar</a>
+        <a href="cadastro.html">Cadastrar</a>
+    </nav>
+
+    <main class="conteudo-principal">
+        <h2>Detalhes do Veículo</h2>
+
+<section class="detalhe-container">
+    <div class="foto-grande">📷 Foto Ampliada do Carro</div>
+    <div class="info-carro">
+        <h3>Fiat Uno 1.0 Completo com Escada</h3>
+        <p><strong>Marca:</strong> Fiat | <strong>Modelo:</strong> Uno</p>
+        <p><strong>Ano:</strong> 2012/2012</p>
+        <p><strong>Localização:</strong> Uberlândia - MG</p>
+        <p class="preco-grande">Preço: R$ 25.000,00</p>
+        <p><em>Descrição do vendedor: Carro de estudante de computação, revisado, só usado para ir até a UFU.</em></p>
+    </div>
+</section>
+
+<section class="formulario-interesse">
+    <h3>Gostou? Deixe uma mensagem para o vendedor</h3>
+    <form>
+        <label for="nome-interessado">Seu Nome:</label>
+        <input type="text" id="nome-interessado" required placeholder="Ex: Flau">
+
+        <label for="msg-interessado">Sua Mensagem:</label>
+        <textarea id="msg-interessado" rows="4" required placeholder="Tenho interesse no veículo, aceita troca?"></textarea>
+
+        <button type="button" class="botao-enviar" onclick="alert('Mensagem enviada com sucesso! (Simulação)')">Enviar Mensagem</button>
+    </form>
+</section>
+        
+    </main>
+
+    <footer class="meu-rodape">
+        <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
+    </footer>
+
+</body>
+</html>
