@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlauVehicles - Seu Portal de Carros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="meu-cabecalho">
@@ -24,24 +24,40 @@
         <p>Preencha os dados abaixo para publicar o seu anúncio no portal.</p>
 
         <section class="formulario-restrito">
-            <form>
+            <form id="form-novo-anuncio" enctype="multipart/form-data">
                 <label for="marca-carro">Marca do Veículo:</label>
-                <input type="text" id="marca-carro" required placeholder="Ex: Fiat">
-                
+                <input type="text" id="marca-carro" name="marca" required placeholder="Ex: Fiat">
+
                 <label for="modelo-carro">Modelo:</label>
-                <input type="text" id="modelo-carro" required placeholder="Ex: Uno">
+                <input type="text" id="modelo-carro" name="modelo" required placeholder="Ex: Uno">
 
                 <label for="ano-carro">Ano:</label>
-                <input type="number" id="ano-carro" required placeholder="Ex: 2012">
+                <input type="number" id="ano-carro" name="ano" required placeholder="Ex: 2012">
+
+                <label for="cor-carro">Cor:</label>
+                <input type="text" id="cor-carro" name="cor" required placeholder="Ex: Prata">
+
+                <label for="quilometragem-carro">Quilometragem:</label>
+                <input type="number" id="quilometragem-carro" name="quilometragem" required placeholder="Ex: 85000">
+
+                <label for="descricao-carro">Descrição:</label>
+                <textarea id="descricao-carro" name="descricao" required placeholder="Descreva o veículo..."></textarea>
 
                 <label for="preco-carro">Preço (R$):</label>
-                <input type="number" id="preco-carro" required placeholder="Ex: 25000">
+                <input type="number" id="preco-carro" name="valor" required placeholder="Ex: 25000">
+
+                <label for="estado-carro">Estado:</label>
+                <input type="text" id="estado-carro" name="estado" required placeholder="Ex: Minas Gerais">
+
+                <label for="cidade-carro">Cidade:</label>
+                <input type="text" id="cidade-carro" name="cidade" required placeholder="Ex: Uberlândia">
 
                 <label for="foto-carro">Foto do Veículo (Obrigatório):</label>
-                <input type="file" id="foto-carro" accept="image/*" multiple required>
+                <input type="file" id="foto-carro" name="fotos[]" accept="image/*" multiple required>
 
-                <button type="button" class="botao-enviar" onclick="alert('Anúncio enviado para aprovação!')">Publicar Anúncio</button>
+                <button type="submit" class="botao-enviar">Publicar Anúncio</button>
             </form>
+            <div id="status-anuncio" class="status"></div>
         </section>
     </main>
 
@@ -49,5 +65,44 @@
         <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
     </footer>
 
+    <script>
+        const formNovoAnuncio = document.getElementById('form-novo-anuncio');
+        const statusAnuncio = document.getElementById('status-anuncio');
+
+        formNovoAnuncio.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            statusAnuncio.textContent = '';
+            statusAnuncio.style.color = '';
+
+            const fotosInput = document.getElementById('foto-carro');
+            if (!fotosInput.files.length) {
+                statusAnuncio.textContent = 'Ao menos uma foto é obrigatória.';
+                statusAnuncio.style.color = 'red';
+                return;
+            }
+
+            const formData = new FormData(formNovoAnuncio);
+
+            try {
+                const response = await fetch('controllers/AnuncioController.php?action=criar', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await response.json();
+                statusAnuncio.textContent = data.message;
+                statusAnuncio.style.color = data.success ? 'green' : 'red';
+
+                if (data.success) {
+                    setTimeout(() => {
+                        window.location.href = 'meus-anuncios.html';
+                    }, 1200);
+                }
+            } catch (error) {
+                statusAnuncio.textContent = 'Erro ao conectar com o servidor.';
+                statusAnuncio.style.color = 'red';
+            }
+        });
+    </script>
 </body>
 </html>

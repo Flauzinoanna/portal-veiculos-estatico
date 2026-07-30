@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlauVehicles - Seu Portal de Carros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="meu-cabecalho">
@@ -23,16 +23,17 @@
         <p>Entre para gerenciar seus anúncios e ver suas mensagens.</p>
 
         <section class="formulario-autenticacao">
-            <form>
+            <form id="form-login">
                 <label for="email-login">E-mail:</label>
                 <input type="email" id="email-login" required placeholder="seuemail@ufu.br">
 
                 <label for="senha-login">Senha:</label>
                 <input type="password" id="senha-login" required placeholder="Digite sua senha">
 
-                <button type="button" class="botao-enviar" onclick="window.location.href='meus-anuncios.html'">Entrar</button>
+                <button type="submit" class="botao-enviar">Entrar</button>
             </form>
-        <p class="aviso-cadastro">Não tem conta? <a href="cadastro.html">Cadastre-se aqui</a>.</p>
+            <div id="status-login" class="status"></div>
+            <p class="aviso-cadastro">Não tem conta? <a href="cadastro.html">Cadastre-se aqui</a>.</p>
         </section>
     </main>
 
@@ -40,5 +41,45 @@
         <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
     </footer>
 
+    <script>
+        const formLogin = document.getElementById('form-login');
+        const statusLogin = document.getElementById('status-login');
+
+        formLogin.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            statusLogin.textContent = '';
+            statusLogin.style.color = '';
+
+            const email = document.getElementById('email-login').value.trim();
+            const senha = document.getElementById('senha-login').value;
+
+            if (!email || !senha) {
+                statusLogin.textContent = 'Informe email e senha.';
+                statusLogin.style.color = 'red';
+                return;
+            }
+
+            try {
+                const response = await fetch('controllers/AuthController.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, senha }),
+                });
+
+                const data = await response.json();
+                statusLogin.textContent = data.message;
+                statusLogin.style.color = data.success ? 'green' : 'red';
+
+                if (data.success) {
+                    setTimeout(() => {
+                        window.location.href = 'meus-anuncios.html';
+                    }, 900);
+                }
+            } catch (error) {
+                statusLogin.textContent = 'Erro ao conectar com o servidor.';
+                statusLogin.style.color = 'red';
+            }
+        });
+    </script>
 </body>
 </html>

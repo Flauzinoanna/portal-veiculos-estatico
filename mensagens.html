@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
     <title>FlauVehicles - Seu Portal de Carros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="meu-cabecalho">
@@ -23,25 +23,113 @@
         <h2>Mensagens de Interesse Recebidas</h2>
         <p>Confira quem ficou interessado nos seus veículos cadastrados.</p>
 
-        <section class="container-mensagens">
-    
-            <div class="card-mensagem">
-                <div class="topo-mensagem">
-                    <strong>Interessado:</strong> Rafael (Rapha)
-                    <span class="data-msg">Hoje, 11:30</span>
-                </div>
-                <p class="texto-msg">"Tenho muito interesse nesse Uno! Aceita um computador de bordo gamer na troca?"</p>
-                <div class="rodape-mensagem">
-                    <small>Referente ao anúncio: <strong>Fiat Uno 1.0</strong></small>
-                    <button class="botao-excluir-suave" onclick="alert('Mensagem excluída! (Simulação)')">🗑️ Excluir Mensagem</button>
-                </div>
-            </div>
-        </section> 
+        <div id="status-mensagens" class="status"></div>
+        <section class="container-mensagens" id="container-mensagens"></section>
     </main>
 
     <footer class="meu-rodape">
         <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
     </footer>
 
+    <script>
+        const containerMensagens = document.getElementById('container-mensagens');
+        const statusMensagens = document.getElementById('status-mensagens');
+
+        function formatarData(dataHora) {
+            const data = new Date(dataHora.replace(' ', 'T'));
+            return data.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function criarCardMensagem(interesse) {
+            const card = document.createElement('div');
+            card.className = 'card-mensagem';
+            card.dataset.id = interesse.Id;
+
+            const topo = document.createElement('div');
+            topo.className = 'topo-mensagem';
+            topo.innerHTML = `<strong>Interessado:</strong> ${interesse.Nome} <span class="data-msg">${formatarData(interesse.DataHora)}</span>`;
+
+            const texto = document.createElement('p');
+            texto.className = 'texto-msg';
+            texto.textContent = interesse.Mensagem;
+
+            const rodape = document.createElement('div');
+            rodape.className = 'rodape-mensagem';
+            rodape.innerHTML = `<small>Referente ao anúncio: <strong>${interesse.Marca} ${interesse.Modelo}</strong></small>`;
+
+            const botaoExcluir = document.createElement('button');
+            botaoExcluir.className = 'botao-excluir-suave';
+            botaoExcluir.textContent = '🗑️ Excluir Mensagem';
+            botaoExcluir.addEventListener('click', () => excluirMensagem(interesse.Id, card));
+
+            if (interesse.Telefone) {
+                const telefoneInfo = document.createElement('p');
+                telefoneInfo.className = 'info-telefone';
+                telefoneInfo.textContent = `Telefone: ${interesse.Telefone}`;
+                rodape.appendChild(telefoneInfo);
+            }
+
+            rodape.appendChild(botaoExcluir);
+            card.appendChild(topo);
+            card.appendChild(texto);
+            card.appendChild(rodape);
+            return card;
+        }
+
+        async function carregarMensagens() {
+            statusMensagens.textContent = '';
+            containerMensagens.innerHTML = '';
+
+            try {
+                const response = await fetch('controllers/InteresseController.php?action=listarMensagens');
+                const data = await response.json();
+
+                if (!data.success) {
+                    statusMensagens.textContent = data.message || 'Erro ao carregar mensagens.';
+                    statusMensagens.style.color = 'red';
+                    return;
+                }
+
+                if (data.mensagens.length === 0) {
+                    containerMensagens.innerHTML = '<p>Nenhuma mensagem recebida ainda.</p>';
+                    return;
+                }
+
+                data.mensagens.forEach((mensagem) => {
+                    containerMensagens.appendChild(criarCardMensagem(mensagem));
+                });
+            } catch (error) {
+                statusMensagens.textContent = 'Erro ao conectar com o servidor.';
+                statusMensagens.style.color = 'red';
+            }
+        }
+
+        async function excluirMensagem(id, cardElement) {
+            try {
+                const response = await fetch('controllers/InteresseController.php?action=excluirInteresse', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id }),
+                });
+
+                const data = await response.json();
+                if (!data.success) {
+                    statusMensagens.textContent = data.message || 'Erro ao excluir a mensagem.';
+                    statusMensagens.style.color = 'red';
+                    return;
+                }
+
+                cardElement.remove();
+                if (containerMensagens.children.length === 0) {
+                    containerMensagens.innerHTML = '<p>Nenhuma mensagem recebida ainda.</p>';
+                }
+            } catch (error) {
+                statusMensagens.textContent = 'Erro ao excluir a mensagem.';
+                statusMensagens.style.color = 'red';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', carregarMensagens);
+    </script>
 </body>
 </html>

@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlauVehicles - Seu Portal de Carros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="meu-cabecalho">
@@ -33,23 +33,85 @@
                         <th>Ações</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td><div class="mini-foto">Miniatura</div></td>
-                        <td><strong>Fiat Uno 1.0</strong><br>Ano: 2012</td>
-                        <td>R$ 25.000,00</td>
-                        <td>
-                            <button class="botao-excluir" onclick="alert('Anúncio e fotos excluídos com sucesso')">❌ Excluir Anúncio</button>
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="lista-anuncios"></tbody>
             </table>
         </section>
+        <div id="status-meus-anuncios" class="status"></div>
     </main>
 
     <footer class="meu-rodape">
         <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
     </footer>
 
+    <script>
+        const listaAnuncios = document.getElementById('lista-anuncios');
+        const statusMeusAnuncios = document.getElementById('status-meus-anuncios');
+
+        async function carregarMeusAnuncios() {
+            statusMeusAnuncios.textContent = '';
+            try {
+                const response = await fetch('controllers/AnuncioController.php?action=listarMeus');
+                const data = await response.json();
+
+                if (!data.success) {
+                    statusMeusAnuncios.textContent = data.message;
+                    statusMeusAnuncios.style.color = 'red';
+                    return;
+                }
+
+                listaAnuncios.innerHTML = '';
+
+                data.anuncios.forEach((anuncio) => {
+                    const tr = document.createElement('tr');
+                    const foto = anuncio.NomeArqFoto ? `<img src="uploads/${anuncio.NomeArqFoto}" alt="Foto de capa" class="mini-foto">` : '<div class="mini-foto">Sem foto</div>';
+                    const veiculo = `<strong>${anuncio.Marca} ${anuncio.Modelo}</strong><br>Ano: ${anuncio.Ano}`;
+                    const preco = `R$ ${Number(anuncio.Valor).toFixed(2).replace('.', ',')}`;
+
+                    tr.innerHTML = `
+                        <td>${foto}</td>
+                        <td>${veiculo}</td>
+                        <td>${preco}</td>
+                        <td><button class="botao-excluir" data-id="${anuncio.Id}">❌ Excluir Anúncio</button></td>
+                    `;
+
+                    listaAnuncios.appendChild(tr);
+                });
+
+                document.querySelectorAll('.botao-excluir').forEach((button) => {
+                    button.addEventListener('click', () => excluirAnuncio(button.dataset.id));
+                });
+            } catch (error) {
+                statusMeusAnuncios.textContent = 'Erro ao carregar anúncios.';
+                statusMeusAnuncios.style.color = 'red';
+            }
+        }
+
+        async function excluirAnuncio(id) {
+            if (!confirm('Deseja realmente excluir este anúncio?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('controllers/AnuncioController.php?action=excluir', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: Number(id) }),
+                });
+                const data = await response.json();
+
+                statusMeusAnuncios.textContent = data.message;
+                statusMeusAnuncios.style.color = data.success ? 'green' : 'red';
+
+                if (data.success) {
+                    carregarMeusAnuncios();
+                }
+            } catch (error) {
+                statusMeusAnuncios.textContent = 'Erro ao excluir anúncio.';
+                statusMeusAnuncios.style.color = 'red';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', carregarMeusAnuncios);
+    </script>
 </body>
 </html>

@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FlauVehicles - Seu Portal de Carros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="meu-cabecalho">
         <h1>🚗 FlauVehicles</h1>
-        <p>O melhor lugar para encontrar seu parceiro sob rodas!</p>
+        <p>Encontre seu próximo carro com filtros dinâmicos e anúncios atualizados.</p>
     </header>
 
     <nav class="minha-navegacao">
@@ -19,67 +19,214 @@
     </nav>
 
     <main class="conteudo-principal">
-
         <h2>Encontre seu veículo aqui!</h2>
-        
+
         <section class="barra-busca">
             <div class="campo-busca">
                 <label for="marca">Marca:</label>
                 <select id="marca">
                     <option value="">Selecione...</option>
-                    <option value="volkswagen">Volkswagen</option>
-                    <option value="chevrolet">Chevrolet</option>
-                    <option value="fiat">Fiat</option>
                 </select>
             </div>
             <div class="campo-busca">
                 <label for="modelo">Modelo:</label>
-                <select id="modelo">
+                <select id="modelo" disabled>
                     <option value="">Selecione...</option>
-                    <option value="gol">Gol</option>
-                    <option value="onix">Onix</option>
-                    <option value="uno">Uno</option>
                 </select>
             </div>
             <div class="campo-busca">
                 <label for="localizacao">Localização:</label>
-                <select id="localizacao">
-                    <option value="Selecione..."></option>
-                    <option value="uberlandia">Uberlândia - MG</option>
-                    <option value="bh">Belo Horizonte - MG</option>
+                <select id="localizacao" disabled>
+                    <option value="">Selecione...</option>
                 </select>
             </div>
-            <button class="botao-buscar">Buscar</button>
+            <button type="button" class="botao-buscar" id="botao-buscar">Buscar</button>
         </section>
 
         <h3>Últimos Anúncios</h3>
+        <div id="status-publico" class="status"></div>
 
-        <section class="container-cards">
-            <div class="card-veiculo">
-                <div class="foto-fake"> Foto do Carro</div>
-                <div class="card-dados">
-                    <h4>Fiat Uno 1.0 Escada</h4>
-                    <p>Ano: 2012 | Km: 120.000</p>
-                    <p class="preco">R$ 25.000,00</p>
-                    <a href="detalhes.html" class="botao-ver-mais">Ver Detalhes</a>
-                </div>
-            </div>
-
-            <div class="card-veiculo">
-                <div class="foto-fake">Foto do Carro</div>
-                <div class="card-dados">
-                    <h4>VW Gol Trend</h4>
-                    <p>Ano: 2015 | Km: 98.000</p>
-                    <p class="preco">R$ 32.900,00</p>
-                    <a href="detalhes.html" class="botao-ver-mais">Ver Detalhes</a>
-                </div>
-            </div>
-        </section>
+        <section class="container-cards" id="container-cards"></section>
     </main>
 
     <footer class="meu-rodape">
         <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
     </footer>
 
+    <script>
+        const selectMarca = document.getElementById('marca');
+        const selectModelo = document.getElementById('modelo');
+        const selectLocalizacao = document.getElementById('localizacao');
+        const botaoBuscar = document.getElementById('botao-buscar');
+        const containerCards = document.getElementById('container-cards');
+        const statusPublico = document.getElementById('status-publico');
+
+        async function carregarMarcas() {
+            try {
+                const response = await fetch('controllers/AnuncioController.php?action=listarMarcas');
+                const data = await response.json();
+                if (data.success) {
+                    preencherSelect(selectMarca, data.marcas, 'Selecione...');
+                    selectMarca.disabled = false;
+                }
+            } catch (error) {
+                statusPublico.textContent = 'Erro ao carregar marcas.';
+                statusPublico.style.color = 'red';
+            }
+        }
+
+        async function carregarModelos(marca) {
+            if (!marca) {
+                limparSelect(selectModelo, 'Selecione...');
+                selectModelo.disabled = true;
+                return;
+            }
+
+            try {
+                const params = new URLSearchParams({ marca });
+                const response = await fetch('controllers/AnuncioController.php?action=listarModelos&' + params.toString());
+                const data = await response.json();
+                if (data.success) {
+                    preencherSelect(selectModelo, data.modelos, 'Selecione...');
+                    selectModelo.disabled = false;
+                }
+            } catch (error) {
+                statusPublico.textContent = 'Erro ao carregar modelos.';
+                statusPublico.style.color = 'red';
+            }
+        }
+
+        async function carregarCidades(marca, modelo) {
+            if (!marca || !modelo) {
+                limparSelect(selectLocalizacao, 'Selecione...');
+                selectLocalizacao.disabled = true;
+                return;
+            }
+
+            try {
+                const params = new URLSearchParams({ marca, modelo });
+                const response = await fetch('controllers/AnuncioController.php?action=listarCidades&' + params.toString());
+                const data = await response.json();
+                if (data.success) {
+                    preencherSelect(selectLocalizacao, data.cidades, 'Selecione...');
+                    selectLocalizacao.disabled = false;
+                }
+            } catch (error) {
+                statusPublico.textContent = 'Erro ao carregar cidades.';
+                statusPublico.style.color = 'red';
+            }
+        }
+
+        async function buscarPublico() {
+            statusPublico.textContent = '';
+            const marca = selectMarca.value;
+            const modelo = selectModelo.value;
+            const cidade = selectLocalizacao.value;
+
+            const params = new URLSearchParams();
+            if (marca) params.append('marca', marca);
+            if (modelo) params.append('modelo', modelo);
+            if (cidade) params.append('cidade', cidade);
+
+            try {
+                const url = 'controllers/AnuncioController.php?action=buscarPublico' + (params.toString() ? '&' + params.toString() : '');
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (!data.success) {
+                    statusPublico.textContent = data.message;
+                    statusPublico.style.color = 'red';
+                    return;
+                }
+
+                renderizarCards(data.anuncios);
+            } catch (error) {
+                statusPublico.textContent = 'Erro ao buscar anúncios.';
+                statusPublico.style.color = 'red';
+            }
+        }
+
+        function preencherSelect(select, itens, textoPadrao) {
+            limparSelect(select, textoPadrao);
+            itens.forEach((item) => {
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                select.appendChild(option);
+            });
+        }
+
+        function limparSelect(select, textoPadrao) {
+            select.innerHTML = '';
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = textoPadrao;
+            select.appendChild(option);
+        }
+
+        function renderizarCards(anuncios) {
+            containerCards.innerHTML = '';
+
+            if (!anuncios.length) {
+                containerCards.innerHTML = '<p>Nenhum anúncio encontrado.</p>';
+                return;
+            }
+
+            anuncios.forEach((anuncio) => {
+                const card = document.createElement('div');
+                card.className = 'card-veiculo';
+
+                const foto = document.createElement('div');
+                foto.className = 'foto-fake';
+                if (anuncio.NomeArqFoto) {
+                    const img = document.createElement('img');
+                    img.src = `uploads/${anuncio.NomeArqFoto}`;
+                    img.alt = `${anuncio.Marca} ${anuncio.Modelo}`;
+                    foto.textContent = '';
+                    foto.appendChild(img);
+                } else {
+                    foto.textContent = 'Foto do Carro';
+                }
+
+                const dados = document.createElement('div');
+                dados.className = 'card-dados';
+                dados.innerHTML = `
+                    <h4>${anuncio.Marca} ${anuncio.Modelo}</h4>
+                    <p>Ano: ${anuncio.Ano} | Km: ${anuncio.Quilometragem ? anuncio.Quilometragem : 'N/A'}</p>
+                    <p class="preco">R$ ${Number(anuncio.Valor).toFixed(2).replace('.', ',')}</p>
+                    <a href="detalhes.html?id=${anuncio.Id}" class="botao-ver-mais">Ver Detalhes</a>
+                `;
+
+                card.appendChild(foto);
+                card.appendChild(dados);
+                containerCards.appendChild(card);
+            });
+        }
+
+        selectMarca.addEventListener('change', () => {
+            limparSelect(selectModelo, 'Selecione...');
+            limparSelect(selectLocalizacao, 'Selecione...');
+            selectModelo.disabled = true;
+            selectLocalizacao.disabled = true;
+            if (selectMarca.value) {
+                carregarModelos(selectMarca.value);
+            }
+        });
+
+        selectModelo.addEventListener('change', () => {
+            limparSelect(selectLocalizacao, 'Selecione...');
+            selectLocalizacao.disabled = true;
+            if (selectMarca.value && selectModelo.value) {
+                carregarCidades(selectMarca.value, selectModelo.value);
+            }
+        });
+
+        botaoBuscar.addEventListener('click', buscarPublico);
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await carregarMarcas();
+            await buscarPublico();
+        });
+    </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name ="viewport" content="width=device=wifth, initial-scale=1.0">
     <title>FlauVehicles - Seu Portal de Carros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="meu-cabecalho">
@@ -21,36 +21,157 @@
     <main class="conteudo-principal">
         <h2>Detalhes do Veículo</h2>
 
-<section class="detalhe-container">
-    <div class="foto-grande">📷 Foto Ampliada do Carro</div>
-    <div class="info-carro">
-        <h3>Fiat Uno 1.0 Completo com Escada</h3>
-        <p><strong>Marca:</strong> Fiat | <strong>Modelo:</strong> Uno</p>
-        <p><strong>Ano:</strong> 2012/2012</p>
-        <p><strong>Localização:</strong> Uberlândia - MG</p>
-        <p class="preco-grande">Preço: R$ 25.000,00</p>
-        <p><em>Descrição do vendedor: Carro de estudante de computação, revisado, só usado para ir até a UFU.</em></p>
-    </div>
-</section>
+        <section class="detalhe-container">
+            <div class="galeria-fotos" id="galeria-fotos">
+                <div class="foto-grande" id="foto-principal">📷 Carregando imagens...</div>
+                <div class="miniaturas" id="miniaturas"></div>
+            </div>
+            <div class="info-carro">
+                <h3 id="titulo-anuncio">Carregando anúncio...</h3>
+                <p id="linha-marca-modelo"></p>
+                <p id="linha-ano"></p>
+                <p id="linha-localizacao"></p>
+                <p class="preco-grande" id="preco-anuncio"></p>
+                <p id="descricao-anuncio"></p>
+            </div>
+        </section>
 
-<section class="formulario-interesse">
-    <h3>Gostou? Deixe uma mensagem para o vendedor</h3>
-    <form>
-        <label for="nome-interessado">Seu Nome:</label>
-        <input type="text" id="nome-interessado" required placeholder="Ex: Flau">
+        <section class="formulario-interesse">
+            <h3>Gostou? Deixe uma mensagem para o vendedor</h3>
+            <form id="form-interesse">
+                <label for="nome-interessado">Seu Nome:</label>
+                <input type="text" id="nome-interessado" required placeholder="Ex: Flau">
 
-        <label for="msg-interessado">Sua Mensagem:</label>
-        <textarea id="msg-interessado" rows="4" required placeholder="Tenho interesse no veículo, aceita troca?"></textarea>
+                <label for="telefone-interessado">Seu Telefone:</label>
+                <input type="text" id="telefone-interessado" placeholder="(31) 9 9999-9999">
 
-        <button type="button" class="botao-enviar" onclick="alert('Mensagem enviada com sucesso! (Simulação)')">Enviar Mensagem</button>
-    </form>
-</section>
-        
+                <label for="msg-interessado">Sua Mensagem:</label>
+                <textarea id="msg-interessado" rows="4" required placeholder="Tenho interesse no veículo, aceita troca?"></textarea>
+
+                <button type="submit" class="botao-enviar">Enviar Mensagem</button>
+            </form>
+            <div id="status-interesse" class="status"></div>
+        </section>
     </main>
 
     <footer class="meu-rodape">
         <p>&copy; 2026 FlauVehicles - Todos os direitos reservados à diretora geral</p>
     </footer>
 
+    <script>
+        const query = new URLSearchParams(window.location.search);
+        const anuncioId = query.get('id');
+        const tituloAnuncio = document.getElementById('titulo-anuncio');
+        const linhaMarcaModelo = document.getElementById('linha-marca-modelo');
+        const linhaAno = document.getElementById('linha-ano');
+        const linhaLocalizacao = document.getElementById('linha-localizacao');
+        const precoAnuncio = document.getElementById('preco-anuncio');
+        const descricaoAnuncio = document.getElementById('descricao-anuncio');
+        const fotoPrincipal = document.getElementById('foto-principal');
+        const miniaturas = document.getElementById('miniaturas');
+        const statusInteresse = document.getElementById('status-interesse');
+        const formInteresse = document.getElementById('form-interesse');
+
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+        }
+
+        function criarMiniatura(src) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = 'Foto do veículo';
+            img.className = 'miniatura';
+            img.addEventListener('click', () => {
+                fotoPrincipal.innerHTML = '';
+                const foto = document.createElement('img');
+                foto.src = src;
+                foto.alt = 'Foto principal do veículo';
+                fotoPrincipal.appendChild(foto);
+            });
+            return img;
+        }
+
+        async function carregarDetalhes() {
+            if (!anuncioId) {
+                tituloAnuncio.textContent = 'Anúncio não encontrado.';
+                return;
+            }
+
+            try {
+                const response = await fetch(`controllers/AnuncioController.php?action=detalhes&id=${encodeURIComponent(anuncioId)}`);
+                const data = await response.json();
+
+                if (!data.success) {
+                    tituloAnuncio.textContent = data.message || 'Erro ao carregar anúncio.';
+                    return;
+                }
+
+                const anuncio = data.anuncio;
+                tituloAnuncio.textContent = `${anuncio.Marca} ${anuncio.Modelo}`;
+                linhaMarcaModelo.textContent = `Marca: ${anuncio.Marca} | Modelo: ${anuncio.Modelo}`;
+                linhaAno.textContent = `Ano: ${anuncio.Ano}`;
+                linhaLocalizacao.textContent = `Localização: ${anuncio.Cidade} - ${anuncio.Estado}`;
+                precoAnuncio.textContent = `Preço: ${formatarMoeda(anuncio.Valor)}`;
+                descricaoAnuncio.textContent = anuncio.Descricao;
+
+                fotoPrincipal.innerHTML = '';
+                if (Array.isArray(anuncio.fotos) && anuncio.fotos.length > 0) {
+                    const primeiro = anuncio.fotos[0];
+                    const imgPrincipal = document.createElement('img');
+                    imgPrincipal.src = `uploads/${primeiro}`;
+                    imgPrincipal.alt = 'Foto principal do veículo';
+                    fotoPrincipal.appendChild(imgPrincipal);
+
+                    miniaturas.innerHTML = '';
+                    anuncio.fotos.forEach((foto) => {
+                        miniaturas.appendChild(criarMiniatura(`uploads/${foto}`));
+                    });
+                } else {
+                    fotoPrincipal.textContent = 'Sem fotos disponíveis.';
+                }
+            } catch (error) {
+                tituloAnuncio.textContent = 'Erro ao conectar com o servidor.';
+            }
+        }
+
+        formInteresse.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            statusInteresse.textContent = '';
+            statusInteresse.style.color = '';
+
+            const nome = document.getElementById('nome-interessado').value.trim();
+            const telefone = document.getElementById('telefone-interessado').value.trim();
+            const mensagem = document.getElementById('msg-interessado').value.trim();
+
+            if (!nome || !mensagem) {
+                statusInteresse.textContent = 'Preencha seu nome e mensagem.';
+                statusInteresse.style.color = 'red';
+                return;
+            }
+
+            try {
+                const response = await fetch('controllers/InteresseController.php?action=salvarInteresse', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ idAnuncio: anuncioId, nome, telefone, mensagem }),
+                });
+
+                const data = await response.json();
+                statusInteresse.textContent = data.message;
+                statusInteresse.style.color = data.success ? 'green' : 'red';
+
+                if (data.success) {
+                    formInteresse.reset();
+                } else if (response.status === 401) {
+                    statusInteresse.textContent = 'Você precisa entrar para enviar interesse.';
+                }
+            } catch (error) {
+                statusInteresse.textContent = 'Erro ao enviar interesse. Tente novamente.';
+                statusInteresse.style.color = 'red';
+            }
+        });
+
+        carregarDetalhes();
+    </script>
 </body>
 </html>
