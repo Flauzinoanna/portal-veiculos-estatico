@@ -98,6 +98,70 @@ class AnuncioController
         return $_REQUEST;
     }
 
+    private function resolverNomeFoto($nomeFoto = null)
+    {
+        $candidatos = [];
+
+        if (is_string($nomeFoto) && trim($nomeFoto) !== '') {
+            $candidatos[] = trim($nomeFoto);
+        }
+
+        $candidatos[] = $this->buscarPrimeiraFotoDisponivel();
+
+        foreach ($candidatos as $candidato) {
+            if ($candidato === null || $candidato === '') {
+                continue;
+            }
+
+            $nomeArquivo = basename((string)$candidato);
+            $arquivo = $this->uploadDir . DIRECTORY_SEPARATOR . $nomeArquivo;
+
+            if ($nomeArquivo !== '' && file_exists($arquivo)) {
+                return $nomeArquivo;
+            }
+        }
+
+        return null;
+    }
+
+    private function buscarPrimeiraFotoDisponivel()
+    {
+        $arquivos = glob($this->uploadDir . DIRECTORY_SEPARATOR . '*');
+        if (!is_array($arquivos)) {
+            return null;
+        }
+
+        $fotos = array_values(array_filter($arquivos, function ($arquivo) {
+            return is_file($arquivo);
+        }));
+
+        sort($fotos);
+
+        return $fotos[0] ? basename($fotos[0]) : null;
+    }
+
+    private function normalizarAnuncio(array $anuncio): array
+    {
+        if (isset($anuncio['NomeArqFoto'])) {
+            $anuncio['NomeArqFoto'] = $this->resolverNomeFoto($anuncio['NomeArqFoto']);
+        }
+
+        if (isset($anuncio['fotos']) && is_array($anuncio['fotos'])) {
+            $anuncio['fotos'] = array_values(array_filter(array_map(function ($foto) {
+                return $this->resolverNomeFoto($foto);
+            }, $anuncio['fotos'])));
+        }
+
+        return $anuncio;
+    }
+
+    private function normalizarAnuncios(array $anuncios): array
+    {
+        return array_map(function ($anuncio) {
+            return is_array($anuncio) ? $this->normalizarAnuncio($anuncio) : [];
+        }, $anuncios);
+    }
+
     public function listarMarcas()
     {
         $marcas = $this->model->listarMarcas();
@@ -139,7 +203,7 @@ class AnuncioController
         $cidade = trim($params['cidade'] ?? '');
 
         $anuncios = $this->model->buscarPublico($marca, $modelo, $cidade);
-        $this->json(['success' => true, 'anuncios' => $anuncios]);
+        $this->json(['success' => true, 'anuncios' => $this->normalizarAnuncios($anuncios)]);
     }
 
     public function detalhes()
@@ -154,7 +218,7 @@ class AnuncioController
             $this->json(['success' => false, 'message' => 'Anúncio não encontrado.']);
         }
 
-        $this->json(['success' => true, 'anuncio' => $anuncio]);
+        $this->json(['success' => true, 'anuncio' => $this->normalizarAnuncio($anuncio)]);
     }
 
     public function criar()
@@ -233,7 +297,7 @@ class AnuncioController
     public function listarMeus()
     {
         $anuncios = $this->model->listarPorUsuario((int)$_SESSION['usuario']['id']);
-        $this->json(['success' => true, 'anuncios' => $anuncios]);
+        $this->json(['success' => true, 'anuncios' => $this->normalizarAnuncios($anuncios)]);
     }
 
     public function excluir()

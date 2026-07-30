@@ -72,7 +72,8 @@ body{
 
 .container-cards {display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px;}
 .card-veiculo {background-color: white; border: 1px solid #ddd; border-radius: 8px; width: 280px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);}
-.foto-fake {background-color: #ccc; height: 150px; display: flex; align-items: center; color: #666; font-weight: bold;}
+.foto-fake {background-color: #ccc; height: 150px; display: flex; align-items: center; justify-content: center; color: #666; font-weight: bold; overflow: hidden;}
+.foto-fake img {width: 100%; height: 100%; object-fit: cover; display: block;}
 .card-dados {padding: 15px;}
 .preco {color: #e63946; font-size: 18px; font-weight: bold; margin: 10px 0;}
 .botao-ver-mais {display: block; text-align: center; background-color: #1b263b; color: white; text-decoration: none; padding: 8px; border-radius: 4px;}

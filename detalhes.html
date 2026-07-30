@@ -71,22 +71,36 @@
         const miniaturas = document.getElementById('miniaturas');
         const statusInteresse = document.getElementById('status-interesse');
         const formInteresse = document.getElementById('form-interesse');
+        const fotoFallback = 'uploads/exemplo1.jpg';
+
+        function resolverSrcFoto(nomeFoto) {
+            const nome = String(nomeFoto || '').trim();
+            return nome ? `uploads/${nome}` : fotoFallback;
+        }
+
+        function criarImagemFoto(nomeFoto, alt, className = '') {
+            const img = document.createElement('img');
+            img.src = resolverSrcFoto(nomeFoto);
+            img.alt = alt;
+            if (className) {
+                img.className = className;
+            }
+            img.onerror = () => {
+                img.src = fotoFallback;
+                img.onerror = null;
+            };
+            return img;
+        }
 
         function formatarMoeda(valor) {
             return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
         }
 
-        function criarMiniatura(src) {
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = 'Foto do veículo';
-            img.className = 'miniatura';
+        function criarMiniatura(nomeFoto) {
+            const img = criarImagemFoto(nomeFoto, 'Foto do veículo', 'miniatura');
             img.addEventListener('click', () => {
                 fotoPrincipal.innerHTML = '';
-                const foto = document.createElement('img');
-                foto.src = src;
-                foto.alt = 'Foto principal do veículo';
-                fotoPrincipal.appendChild(foto);
+                fotoPrincipal.appendChild(criarImagemFoto(nomeFoto, 'Foto principal do veículo'));
             });
             return img;
         }
@@ -117,14 +131,11 @@
                 fotoPrincipal.innerHTML = '';
                 if (Array.isArray(anuncio.fotos) && anuncio.fotos.length > 0) {
                     const primeiro = anuncio.fotos[0];
-                    const imgPrincipal = document.createElement('img');
-                    imgPrincipal.src = `uploads/${primeiro}`;
-                    imgPrincipal.alt = 'Foto principal do veículo';
-                    fotoPrincipal.appendChild(imgPrincipal);
+                    fotoPrincipal.appendChild(criarImagemFoto(primeiro, 'Foto principal do veículo'));
 
                     miniaturas.innerHTML = '';
                     anuncio.fotos.forEach((foto) => {
-                        miniaturas.appendChild(criarMiniatura(`uploads/${foto}`));
+                        miniaturas.appendChild(criarMiniatura(foto));
                     });
                 } else {
                     fotoPrincipal.textContent = 'Sem fotos disponíveis.';

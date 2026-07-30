@@ -60,6 +60,26 @@
         const botaoBuscar = document.getElementById('botao-buscar');
         const containerCards = document.getElementById('container-cards');
         const statusPublico = document.getElementById('status-publico');
+        const fotoFallback = 'uploads/exemplo1.jpg';
+
+        function resolverSrcFoto(nomeFoto) {
+            const nome = String(nomeFoto || '').trim();
+            return nome ? `uploads/${nome}` : fotoFallback;
+        }
+
+        function criarImagemFoto(nomeFoto, alt, className = '') {
+            const img = document.createElement('img');
+            img.src = resolverSrcFoto(nomeFoto);
+            img.alt = alt;
+            if (className) {
+                img.className = className;
+            }
+            img.onerror = () => {
+                img.src = fotoFallback;
+                img.onerror = null;
+            };
+            return img;
+        }
 
         async function carregarMarcas() {
             try {
@@ -178,10 +198,8 @@
 
                 const foto = document.createElement('div');
                 foto.className = 'foto-fake';
-                if (anuncio.NomeArqFoto) {
-                    const img = document.createElement('img');
-                    img.src = `uploads/${anuncio.NomeArqFoto}`;
-                    img.alt = `${anuncio.Marca} ${anuncio.Modelo}`;
+                if (anuncio.NomeArqFoto || true) {
+                    const img = criarImagemFoto(anuncio.NomeArqFoto, `${anuncio.Marca} ${anuncio.Modelo}`);
                     foto.textContent = '';
                     foto.appendChild(img);
                 } else {
